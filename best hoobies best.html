@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ultra Premium Hobbies UI — Pro</title>
+<style>
+  /* Reset + base */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;
+    background: linear-gradient(-45deg,#020617,#0f172a,#081226,#021024);
+    background-size:400% 400%;
+    animation: bgShift 14s ease infinite;
+    color:#edf2f7;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:36px;
+    overflow:hidden;
+    transition:background 0.4s ease,color 0.4s ease;
+    cursor: none; /* hide OS cursor because we use custom cursor */
+  }
+  @keyframes bgShift{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+
+  /* Light mode */
+  body.light{
+    background: linear-gradient(-45deg,#eaf8ff,#f8fbff,#e8f6ff,#f2fbff);
+    color:#071421;
+  }
+
+  /* Toggle button */
+  .toggle{
+    position:fixed;right:20px;top:20px;z-index:500;
+    background:rgba(255,255,255,0.06);color:inherit;padding:10px 18px;border-radius:999px;
+    backdrop-filter: blur(8px);cursor:pointer;border:1px solid rgba(255,255,255,0.06);
+    box-shadow:0 8px 30px rgba(2,6,23,0.5);
+  }
+  body.light .toggle{background:rgba(255,255,255,0.9);color:inherit;border-color:rgba(0,0,0,0.06)}
+
+  /* layout */
+  .wrap{width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;z-index:50}
+  .card{
+    position:relative;padding:26px;border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));
+    backdrop-filter: blur(10px);border:1px solid rgba(255,255,255,0.04);
+    box-shadow:0 30px 60px rgba(3,8,20,0.6);transform-style:preserve-3d;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  body.light .card{
+    background:linear-gradient(180deg,rgba(0,0,0,0.03),rgba(0,0,0,0.01));
+    border:1px solid rgba(0,0,0,0.06);
+    box-shadow:0 18px 40px rgba(2,6,18,0.08);
+  }
+  .card:hover{box-shadow:0 45px 90px rgba(56,189,248,0.12);transform:translateY(-10px) scale(1.01)}
+
+  /* glowing border */
+  .card::after{
+    content:"";position:absolute;inset:-2px;border-radius:22px;padding:1px;
+    background:linear-gradient(90deg, rgba(56,189,248,0.18), rgba(129,140,248,0.18));
+    pointer-events:none;mix-blend-mode:screen;
+    opacity:0.6;filter:blur(6px);
+  }
+
+  .title{font-weight:800;font-size:20px;margin-bottom:12px;letter-spacing:0.6px}
+  .title::after{content:"";display:block;width:56px;height:4px;border-radius:8px;margin-top:10px;background:linear-gradient(90deg,#38bdf8,#818cf8)}
+
+  ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  li{
+    padding:12px 14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+    font-weight:600;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+    display:flex;align-items:center;gap:12px;
+  }
+  body.light li{background:linear-gradient(180deg,rgba(0,0,0,0.03),rgba(0,0,0,0.01))}
+  li:hover{transform:translateX(8px);box-shadow:0 10px 30px rgba(2,6,23,0.35)}
+
+  .badge{
+    min-width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#38bdf8,#818cf8);
+    display:inline-flex;align-items:center;justify-content:center;color:#022033;font-weight:800;font-size:14px;
+  }
+  .desc{flex:1}
+
+  footer{position:fixed;left:20px;bottom:18px;color:rgba(255,255,255,0.6);font-size:13px;z-index:500}
+  body.light footer{color:rgba(0,0,0,0.6)}
+
+  /* Floating shapes (SVG-like) */
+  .shape{
+    position:fixed;z-index:10;pointer-events:none;opacity:0.12;filter:blur(8px)
+  }
+  .shape.s1{width:220px;left:6%;top:8%;animation:float1 9s ease-in-out infinite}
+  .shape.s2{width:180px;right:6%;bottom:6%;animation:float2 12s ease-in-out infinite}
+  .shape.s3{width:140px;left:20%;bottom:22%;animation:float3 11s ease-in-out infinite}
+  @keyframes float1{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(10deg)}100%{transform:translateY(0) rotate(0)}}
+  @keyframes float2{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(24px) rotate(-8deg)}100%{transform:translateY(0) rotate(0)}}
+  @keyframes float3{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(6deg)}100%{transform:translateY(0) rotate(0)}}
+
+  /* Custom cursor */
+  .cursor-dot, .cursor-ring{
+    position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .12s ease,height .12s ease,opacity .12s ease,background .12s ease;
+  }
+  .cursor-dot{
+    width:10px;height:10px;border-radius:50%;background:#7ee3ff;box-shadow:0 6px 18px rgba(62,195,255,0.25);
+  }
+  .cursor-ring{
+    width:40px;height:40px;border-radius:50%;border:2px solid rgba(126,227,255,0.5);background:transparent;
+  }
+  body.light .cursor-dot{background:#0b718f;box-shadow:0 8px 20px rgba(11,113,143,0.14)}
+  body.light .cursor-ring{border-color:rgba(11,113,143,0.35)}
+
+  /* enlarge cursor on hover interactive */
+  .cursor-large{width:84px;height:84px;border-width:3px;opacity:0.9}
+  .cursor-hidden{opacity:0}
+
+  /* canvas particles sits behind content */
+  #particles{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:0.9}
+
+  /* ensure content above */
+  .wrap{position:relative;z-index:60}
+  .card{z-index:70}
+
+  /* responsive */
+  @media(max-width:760px){.badge{min-width:34px;height:34px;font-size:13px}.title{font-size:18px}}
+</style>
+</head>
+<body>
+
+  <!-- Toggle -->
+  <div class="toggle" id="modeToggle">🌙 / ☀ Mode</div>
+
+  <!-- Floating decorative shapes (SVG inline for crispness) -->
+  <svg class="shape s1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs>
+    <path d="M40 10 C 90 0, 160 20, 170 70 C 180 120, 120 170, 70 170 C 20 170, 0 110, 10 60 C 20 20, 30 20, 40 10 Z" fill="url(#g1)"/>
+  </svg>
+
+  <svg class="shape s2" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs>
+    <circle cx="100" cy="100" r="80" fill="url(#g2)"/>
+  </svg>
+
+  <svg class="shape s3" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="g3" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>
+    <rect x="10" y="30" width="180" height="140" rx="36" fill="url(#g3)"/>
+  </svg>
+
+  <!-- particles canvas -->
+  <canvas id="particles"></canvas>
+
+  <!-- custom cursor -->
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- main content -->
+  <main class="wrap" id="contentWrap">
+    <section class="card">
+      <div class="title">Educational Hobbies</div>
+      <ul>
+        <li><span class="badge">1</span><span class="desc">Learning Psychology</span></li>
+        <li><span class="badge">2</span><span class="desc">Chemistry</span></li>
+        <li><span class="badge">3</span><span class="desc">Creative Writing</span></li>
+        <li><span class="badge">4</span><span class="desc">Gardening</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="title">Physical Hobbies</div>
+      <ul>
+        <li><span class="badge">1</span><span class="desc">Cycling</span></li>
+        <li><span class="badge">2</span><span class="desc">Kho-Kho</span></li>
+        <li><span class="badge">3</span><span class="desc">Football</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="title">Peaceful Hobbies</div>
+      <ul>
+        <li><span class="badge">1</span><span class="desc">Bird Watching</span></li>
+        <li><span class="badge">2</span><span class="desc">Photography</span></li>
+        <li><span class="badge">3</span><span class="desc">Listening Music</span></li>
+        <li><span class="badge">4</span><span class="desc">Reading Books</span></li>
+        <li><span class="badge">5</span><span class="desc">Yoga</span></li>
+        <li><span class="badge">6</span><span class="desc">Painting</span></li>
+        <li><span class="badge">7</span><span class="desc">Solving Puzzles</span></li>
+        <li><span class="badge">8</span><span class="desc">Travelling</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>Premium Hobbies UI • Hover list items • Toggle Dark/Light</footer>
+
+<script>
+/* -------------------------
+   Dark/Light mode + persist
+   ------------------------- */
+const modeToggle = document.getElementById('modeToggle');
+const body = document.body;
+const stored = localStorage.getItem('ui-mode');
+if(stored === 'light') body.classList.add('light');
+
+modeToggle.addEventListener('click', ()=>{
+  body.classList.toggle('light');
+  localStorage.setItem('ui-mode', body.classList.contains('light') ? 'light' : 'dark');
+});
+
+/* -------------------------
+   Particles (canvas) - lightweight
+   ------------------------- */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = innerWidth;
+let h = canvas.height = innerHeight;
+
+window.addEventListener('resize', ()=>{
+  w = canvas.width = innerWidth;
+  h = canvas.height = innerHeight;
+});
+
+/* create particle list */
+const particles = [];
+const PARTICLE_COUNT = Math.floor((w*h)/50000); // scales with screen
+for(let i=0;i<PARTICLE_COUNT;i++){
+  particles.push({
+    x: Math.random()*w,
+    y: Math.random()*h,
+    r: 0.8 + Math.random()*2.5,
+    vx: (Math.random()-0.5)*0.2,
+    vy: (Math.random()-0.5)*0.2,
+    hue: 180 + Math.random()*120,
+    life: 60 + Math.random()*120
+  });
+}
+
+function draw(){
+  ctx.clearRect(0,0,w,h);
+  for(let p of particles){
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.2;
+    if(p.life <= 0 || p.x < -50 || p.x > w+50 || p.y < -50 || p.y > h+50){
+      p.x = Math.random()*w; p.y = Math.random()*h; p.life = 80 + Math.random()*120;
+      p.vx = (Math.random()-0.5)*0.2; p.vy = (Math.random()-0.5)*0.2;
+    }
+    const alpha = Math.max(0.06, Math.min(0.35, p.life/140));
+    ctx.beginPath();
+    ctx.fillStyle = `hsla(${p.hue},70%,60%,${alpha})`;
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* -------------------------
+   Custom cursor logic
+   ------------------------- */
+const cursorDot = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = innerWidth/2, mouseY = innerHeight/2;
+let ringX = mouseX, ringY = mouseY;
+const ease = 0.18;
+
+window.addEventListener('mousemove', (e)=>{
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursorDot.style.left = mouseX + 'px';
+  cursorDot.style.top = mouseY + 'px';
+  // ring follows with lag
+  // ring position handled in RAF
+  cursorDot.style.opacity = 1;
+  cursorRing.style.opacity = 1;
+});
+
+function animateRing(){
+  ringX += (mouseX - ringX) * ease;
+  ringY += (mouseY - ringY) * ease;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+/* hide cursor when leaving window */
+window.addEventListener('mouseleave', ()=>{
+  cursorDot.style.opacity = 0;
+  cursorRing.style.opacity = 0;
+});
+window.addEventListener('mouseenter', ()=>{
+  cursorDot.style.opacity = 1;
+  cursorRing.style.opacity = 1;
+});
+
+/* enlarge cursor when hovering interactive elements */
+const interactiveElems = document.querySelectorAll('li, .toggle, a, button');
+interactiveElems.forEach(el=>{
+  el.addEventListener('mouseenter', ()=> {
+    cursorRing.classList.add('cursor-large');
+    cursorDot.classList.add('cursor-hidden');
+  });
+  el.addEventListener('mouseleave', ()=> {
+    cursorRing.classList.remove('cursor-large');
+    cursorDot.classList.remove('cursor-hidden');
+  });
+});
+
+/* subtle parallax on floating shapes with mouse move */
+const shapes = document.querySelectorAll('.shape');
+window.addEventListener('mousemove', (e)=>{
+  const cx = innerWidth/2, cy = innerHeight/2;
+  const dx = (e.clientX - cx)/cx;
+  const dy = (e.clientY - cy)/cy;
+  shapes.forEach((s,i)=>{
+    const depth = (i+1) * 6;
+    s.style.transform = `translate(${dx*depth}px, ${dy*depth}px)`;
+  });
+});
+
+/* 3D tilt on cards (improved) */
+document.querySelectorAll('.card').forEach(card=>{
+  card.addEventListener('mousemove', (ev)=>{
+    const rect = card.getBoundingClientRect();
+    const x = ev.clientX - rect.left; // x position within the element.
+    const y = ev.clientY - rect.top;
+    const cx = rect.width/2;
+    const cy = rect.height/2;
+    const rx = -(y - cy) / 35;
+    const ry = (x - cx) / 35;
+    card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+  });
+  card.addEventListener('mouseleave', ()=>{
+    card.style.transform = '';
+  });
+});
+
+/* make sure canvas sits behind (z-index) */
+canvas.style.zIndex = 2;
+canvas.style.opacity = 0.95;
+
+/* performance tuning: reduce particles when window gets tiny */
+window.addEventListener('resize', ()=>{
+  const newCount = Math.floor((innerWidth*innerHeight)/50000);
+  while(particles.length < newCount) particles.push({
+    x: Math.random()*w,y:Math.random()*h,r:0.8+Math.random()*2.5,
+    vx:(Math.random()-0.5)*0.2,vy:(Math.random()-0.5)*0.2,hue:180+Math.random()*120,life:60+Math.random()*120
+  });
+  while(particles.length > newCount) particles.pop();
+});
+</script>
+</body>
+</html>
